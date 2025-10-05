@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DFT/iDFT Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2, h3 {
+            color: #0056b3;
+        }
+        .choice-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #e9e9e9;
+        }
+        .choice-section button {
+            padding: 10px 20px;
+            margin-right: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .choice-section button:hover {
+            background-color: #0056b3;
+        }
+        .tab-buttons {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        .tab-buttons button {
+            flex: 1;
+            padding: 10px 15px;
+            border: none;
+            background-color: #ddd;
+            cursor: pointer;
+            font-size: 16px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .tab-buttons button.active {
+            background-color: #007bff;
+            color: white;
+            border-bottom: 2px solid #0056b3;
+        }
+        .tab-buttons button:hover:not(.active) {
+            background-color: #eee;
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            background-color: #f9f9f9;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .input-section, .output-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            background-color: white;
+        }
+        textarea {
+            width: calc(100% - 20px);
+            height: 100px;
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            resize: vertical;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        button.action-button {
+            padding: 10px 20px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button.action-button:hover {
+            background-color: #218838;
+        }
+        button.copy-button {
+            background-color: #ffc107;
+            color: #333;
+        }
+        button.copy-button:hover {
+            background-color: #e0a800;
+        }
+        pre {
+            background-color: #e9e9e9;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            white-space: pre-wrap; /* Allows text to wrap */
+            word-wrap: break-word; /* Ensures long words also wrap */
+        }
+        .formula {
+            font-style: italic;
+            font-size: 1.1em;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            border-left: 3px solid #007bff;
+            padding-left: 10px;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>DFT/iDFT Calculator</h1>
+
+        <div class="choice-section">
+            <h2>Pilih Dimensi:</h2>
+            <button id="choose1D">1 Dimensi</button>
+            <button id="choose2D">2 Dimensi</button>
+        </div>
+
+        <div id="main-app" class="hidden">
+            <div class="tab-buttons">
+                <button id="dftTabBtn" class="active">Discrete Fourier Transform (DFT)</button>
+                <button id="idftTabBtn">Inverse Discrete Fourier Transform (iDFT)</button>
+            </div>
+
+            <div id="dftTabContent" class="tab-content active">
+                <h2>Discrete Fourier Transform (DFT)</h2>
+                <div class="formula">
+                    <p>Rumus DFT 1D: \( F(u) = \sum_{x=0}^{M-1} f(x) e^{-i2\pi ux/M} \)</p>
+                    <p id="formulaDFT2D" class="hidden">Rumus DFT 2D: \( F(u,v) = \sum_{x=0}^{M-1} \sum_{y=0}^{N-1} f(x,y) e^{-i2\pi (ux/M + vy/N)} \)</p>
+                </div>
+
+                <div class="input-section">
+                    <h3>Input Data Asli / Spasial (<span id="dftInputLabel">f(x)</span>)</h3>
+                    <p>Pisahkan nilai dengan koma untuk 1D. Untuk 2D, setiap baris dipisahkan dengan koma, dan setiap baris baru dipisahkan dengan titik koma (misal: "1,2,3;4,5,6").</p>
+                    <textarea id="dftInput" placeholder="Masukkan data asli, contoh: 1,2,2,3"></textarea>
+                    <button class="action-button" onclick="calculateDFT()">Hitung DFT</button>
+                </div>
+
+                <div class="output-section">
+                    <h3>Output Spektrum Gelombang (<span id="dftOutputLabel">F(u)</span>)</h3>
+                    <pre id="dftOutput"></pre>
+                    <h4>Langkah-langkah Perhitungan:</h4>
+                    <pre id="dftSteps"></pre>
+                </div>
+            </div>
+
+            <div id="idftTabContent" class="tab-content">
+                <h2>Inverse Discrete Fourier Transform (iDFT)</h2>
+                <div class="formula">
+                    <p>Rumus iDFT 1D: \( f(x) = \frac{1}{M} \sum_{u=0}^{M-1} F(u) e^{i2\pi ux/M} \)</p>
+                    <p id="formulaIDFT2D" class="hidden">Rumus iDFT 2D: \( f(x,y) = \frac{1}{MN} \sum_{u=0}^{M-1} \sum_{v=0}^{N-1} F(u,v) e^{i2\pi (ux/M + vy/N)} \)</p>
+                </div>
+
+                <div class="input-section">
+                    <h3>Input Spektrum Gelombang (<span id="idftInputLabel">F(u)</span>)</h3>
+                    <p>Pisahkan nilai kompleks (real+imajiner) dengan koma untuk 1D (contoh: 1+2i, 3-4i). Untuk 2D, setiap baris dipisahkan dengan koma, dan setiap baris baru dipisahkan dengan titik koma (misal: "1+2i,3-4i;5+6i,7-8i").</p>
+                    <textarea id="idftInput" placeholder="Masukkan data spektrum gelombang, contoh: 1+2i, 3-4i"></textarea>
+                    <button class="action-button copy-button" onclick="copyDFTOutputToIDFT()">Copy dari Output DFT</button>
+                    <button class="action-button" onclick="calculateIDFT()">Hitung iDFT</button>
+                </div>
+
+                <div class="output-section">
+                    <h3>Output Data Asli / Spasial (<span id="idftOutputLabel">f(x)</span>)</h3>
+                    <pre id="idftOutput"></pre>
+                    <h4>Langkah-langkah Perhitungan:</h4>
+                    <pre id="idftSteps"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDimension = 0; // 0: not chosen, 1: 1D, 2: 2D
+
+        document.getElementById('choose1D').addEventListener('click', () => setDimension(1));
+        document.getElementById('choose2D').addEventListener('click', () => setDimension(2));
+        document.getElementById('dftTabBtn').addEventListener('click', () => openTab('dftTabContent', 'dftTabBtn'));
+        document.getElementById('idftTabBtn').addEventListener('click', () => openTab('idftTabContent', 'idftTabBtn'));
+
+        function setDimension(dim) {
+            currentDimension = dim;
+            document.getElementById('main-app').classList.remove('hidden');
+            document.querySelector('.choice-section').classList.add('hidden'); // Hide choice after selection
+
+            if (dim === 1) {
+                document.getElementById('dftInputLabel').textContent = 'f(x)';
+                document.getElementById('dftOutputLabel').textContent = 'F(u)';
+                document.getElementById('idftInputLabel').textContent = 'F(u)';
+                document.getElementById('idftOutputLabel').textContent = 'f(x)';
+                document.getElementById('formulaDFT2D').classList.add('hidden');
+                document.getElementById('formulaIDFT2D').classList.add('hidden');
+            } else { // 2D
+                document.getElementById('dftInputLabel').textContent = 'f(x,y)';
+                document.getElementById('dftOutputLabel').textContent = 'F(u,v)';
+                document.getElementById('idftInputLabel').textContent = 'F(u,v)';
+                document.getElementById('idftOutputLabel').textContent = 'f(x,y)';
+                document.getElementById('formulaDFT2D').classList.remove('hidden');
+                document.getElementById('formulaIDFT2D').classList.remove('hidden');
+            }
+            openTab('dftTabContent', 'dftTabBtn'); // Default to DFT tab after choosing dimension
+        }
+
+        function openTab(tabId, buttonId) {
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+
+            const tabButtons = document.querySelectorAll('.tab-buttons button');
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById(buttonId).classList.add('active');
+        }
+
+        // --- Helper functions for Complex Numbers ---
+        class Complex {
+            constructor(re, im = 0) {
+                this.re = re;
+                this.im = im;
+            }
+
+            add(other) {
+                return new Complex(this.re + other.re, this.im + other.im);
+            }
+
+            sub(other) {
+                return new Complex(this.re - other.re, this.im - other.im);
+            }
+
+            mul(other) {
+                return new Complex(
+                    this.re * other.re - this.im * other.im,
+                    this.re * other.im + this.im * other.re
+                );
+            }
+
+            div(other) {
+                const den = other.re * other.re + other.im * other.im;
+                return new Complex(
+                    (this.re * other.re + this.im * other.im) / den,
+                    (this.im * other.re - this.re * other.im) / den
+                );
+            }
+
+            exp() {
+                const mag = Math.exp(this.re);
+                return new Complex(mag * Math.cos(this.im), mag * Math.sin(this.im));
+            }
+
+            toString(precision = 4) {
+                if (Math.abs(this.re) < 1e-10) this.re = 0; // Handle small floating point errors
+                if (Math.abs(this.im) < 1e-10) this.im = 0; // Handle small floating point errors
+
+                if (this.im === 0) return this.re.toFixed(precision);
+                if (this.re === 0) return this.im.toFixed(precision) + 'i';
+                const sign = this.im > 0 ? '+' : '-';
+                return `${this.re.toFixed(precision)} ${sign} ${Math.abs(this.im).toFixed(precision)}i`;
+            }
+
+            // Parse complex string like "1+2i", "1 - 2i", "3", "4i"
+            static fromString(s) {
+                s = s.trim().replace(/\s/g, ''); // Remove all spaces
+                let re = 0;
+                let im = 0;
+                let match;
+
+                // Match for 're + imi' or 're - imi'
+                match = s.match(/^(-?\d+(\.\d+)?)([+-]\d*(\.\d+)?i)$/);
+                if (match) {
+                    re = parseFloat(match[1]);
+                    im = parseFloat(match[3].replace('i', ''));
+                    if (match[3] === '+i') im = 1; // Special case for +i
+                    if (match[3] === '-i') im = -1; // Special case for -i
+                    return new Complex(re, im);
+                }
+
+                // Match for 'imi' or '+imi' or '-imi'
+                match = s.match(/^(-?\d*(\.\d+)?i)$/);
+                if (match) {
+                    im = parseFloat(match[1].replace('i', ''));
+                    if (match[1] === 'i') im = 1; // Special case for i
+                    if (match[1] === '-i') im = -1; // Special case for -i
+                    return new Complex(0, im);
+                }
+
+                // Match for 're'
+                if (!isNaN(parseFloat(s)) && isFinite(s)) {
+                    re = parseFloat(s);
+                    return new Complex(re, 0);
+                }
+                
+                throw new Error(`Invalid complex number format: ${s}`);
+            }
+        }
+
+        // --- Core DFT/iDFT Logic ---
+        function calculateDFT() {
+            const inputStr = document.getElementById('dftInput').value;
+            const outputElement = document.getElementById('dftOutput');
+            const stepsElement = document.getElementById('dftSteps');
+
+            if (currentDimension === 1) {
+                const f_x_str = inputStr.split(',').map(s => s.trim());
+                const f_x = f_x_str.map(val => new Complex(parseFloat(val)));
+                if (f_x.some(c => isNaN(c.re))) {
+                    outputElement.textContent = "Error: Input 1D tidak valid. Pastikan semua adalah angka.";
+                    stepsElement.textContent = "";
+                    return;
+                }
+                const M = f_x.length;
+                let output = [];
+                let steps = "M = " + M + "\n\n";
+
+                for (let u = 0; u < M; u++) {
+                    let sum = new Complex(0, 0);
+                    steps += `F(${u}) = \n`;
+                    for (let x = 0; x < M; x++) {
+                        const exponent_val = -2 * Math.PI * u * x / M;
+                        const w_term = new Complex(Math.cos(exponent_val), Math.sin(exponent_val)); // e^(-i2pi ux/M)
+                        const term = f_x[x].mul(w_term);
+                        sum = sum.add(term);
+
+                        steps += `  (${f_x[x].toString()} * e^(-i2π*${u}*${x}/${M}))`;
+                        steps += `  = (${f_x[x].toString()} * (${w_term.toString()}))`;
+                        steps += `  = ${term.toString()}\n`;
+                    }
+                    output.push(sum);
+                    steps += `F(${u}) = ${sum.toString()}\n\n`;
+                }
+                outputElement.textContent = output.map(c => c.toString()).join(', ');
+                stepsElement.textContent = steps;
+
+            } else if (currentDimension === 2) {
+                const rowsStr = inputStr.split(';').map(row => row.trim()).filter(row => row !== '');
+                const f_xy_num = rowsStr.map(row => row.split(',').map(s => new Complex(parseFloat(s.trim()))));
+                
+                if (f_xy_num.length === 0 || f_xy_num[0].length === 0 || f_xy_num.some(row => row.some(c => isNaN(c.re)))) {
+                    outputElement.textContent = "Error: Input 2D tidak valid. Pastikan format '1,2;3,4' dan semua adalah angka.";
+                    stepsElement.textContent = "";
+                    return;
+                }
+
+                const M = f_xy_num.length; // Number of rows
+                const N = f_xy_num[0].length; // Number of columns
+                
+                // Validate all rows have same length
+                if (f_xy_num.some(row => row.length !== N)) {
+                    outputElement.textContent = "Error: Input 2D tidak valid. Pastikan semua baris memiliki jumlah kolom yang sama.";
+                    stepsElement.textContent = "";
+                    return;
+                }
+
+                let F_uv = Array(M).fill(0).map(() => Array(N).fill(0));
+                let steps = `M = ${M}, N = ${N}\n\n`;
+
+                for (let u = 0; u < M; u++) {
+                    for (let v = 0; v < N; v++) {
+                        let sum = new Complex(0, 0);
+                        steps += `F(${u},${v}) = \n`;
+                        for (let x = 0; x < M; x++) {
+                            for (let y = 0; y < N; y++) {
+                                const exp1 = -2 * Math.PI * u * x / M;
+                                const exp2 = -2 * Math.PI * v * y / N;
+                                const w_term1 = new Complex(Math.cos(exp1), Math.sin(exp1));
+                                const w_term2 = new Complex(Math.cos(exp2), Math.sin(exp2));
+                                const combined_w_term = w_term1.mul(w_term2);
+
+                                const term = f_xy_num[x][y].mul(combined_w_term);
+                                sum = sum.add(term);
+                                steps += `  (${f_xy_num[x][y].toString()} * e^(-i2π*(${u}*${x}/${M} + ${v}*${y}/${N})))`;
+                                steps += `  = (${f_xy_num[x][y].toString()} * (${combined_w_term.toString()}))`;
+                                steps += `  = ${term.toString()}\n`;
+                            }
+                        }
+                        F_uv[u][v] = sum;
+                        steps += `F(${u},${v}) = ${sum.toString()}\n\n`;
+                    }
+                }
+                outputElement.textContent = F_uv.map(row => row.map(c => c.toString()).join(', ')).join(';\n');
+                stepsElement.textContent = steps;
+            }
+        }
+
+        function calculateIDFT() {
+            const inputStr = document.getElementById('idftInput').value;
+            const outputElement = document.getElementById('idftOutput');
+            const stepsElement = document.getElementById('idftSteps');
+
+            if (currentDimension === 1) {
+                const F_u_str = inputStr.split(',').map(s => s.trim());
+                let F_u;
+                try {
+                    F_u = F_u_str.map(val => Complex.fromString(val));
+                } catch (e) {
+                    outputElement.textContent = "Error: Input 1D tidak valid. Pastikan semua adalah bilangan kompleks (contoh: 1+2i, 3-4i). " + e.message;
+                    stepsElement.textContent = "";
+                    return;
+                }
+                
+                const M = F_u.length;
+                let output = [];
+                let steps = "M = " + M + "\n\n";
+
+                for (let x = 0; x < M; x++) {
+                    let sum = new Complex(0, 0);
+                    steps += `f(${x}) = (1/${M}) * \n`;
+                    for (let u = 0; u < M; u++) {
+                        const exponent_val = 2 * Math.PI * u * x / M;
+                        const w_term = new Complex(Math.cos(exponent_val), Math.sin(exponent_val)); // e^(i2pi ux/M)
+                        const term = F_u[u].mul(w_term);
+                        sum = sum.add(term);
+
+                        steps += `  (${F_u[u].toString()} * e^(i2π*${u}*${x}/${M}))`;
+                        steps += `  = (${F_u[u].toString()} * (${w_term.toString()}))`;
+                        steps += `  = ${term.toString()}\n`;
+                    }
+                    output.push(sum.div(new Complex(M))); // Divide by M
+                    steps += `f(${x}) = (1/${M}) * (${sum.toString()}) = ${output[x].toString()}\n\n`;
+                }
+                outputElement.textContent = output.map(c => c.toString()).join(', ');
+                stepsElement.textContent = steps;
+
+            } else if (currentDimension === 2) {
+                const rowsStr = inputStr.split(';').map(row => row.trim()).filter(row => row !== '');
+                let F_uv;
+                try {
+                    F_uv = rowsStr.map(row => row.split(',').map(s => Complex.fromString(s.trim())));
+                } catch (e) {
+                    outputElement.textContent = "Error: Input 2D tidak valid. Pastikan format '1+2i,3-4i;5+6i,7-8i' dan semua adalah bilangan kompleks. " + e.message;
+                    stepsElement.textContent = "";
+                    return;
+                }
+
+                if (F_uv.length === 0 || F_uv[0].length === 0) {
+                    outputElement.textContent = "Error: Input 2D tidak valid. Harap masukkan data.";
+                    stepsElement.textContent = "";
+                    return;
+                }
+
+                const M = F_uv.length; // Number of rows
+                const N = F_uv[0].length; // Number of columns
+                
+                // Validate all rows have same length
+                if (F_uv.some(row => row.length !== N)) {
+                    outputElement.textContent = "Error: Input 2D tidak valid. Pastikan semua baris memiliki jumlah kolom yang sama.";
+                    stepsElement.textContent = "";
+                    return;
+                }
+
+                let f_xy = Array(M).fill(0).map(() => Array(N).fill(0));
+                let steps = `M = ${M}, N = ${N}\n\n`;
+                const MN_divisor = new Complex(M * N);
+
+                for (let x = 0; x < M; x++) {
+                    for (let y = 0; y < N; y++) {
+                        let sum = new Complex(0, 0);
+                        steps += `f(${x},${y}) = (1/${M*N}) * \n`;
+                        for (let u = 0; u < M; u++) {
+                            for (let v = 0; v < N; v++) {
+                                const exp1 = 2 * Math.PI * u * x / M;
+                                const exp2 = 2 * Math.PI * v * y / N;
+                                const w_term1 = new Complex(Math.cos(exp1), Math.sin(exp1));
+                                const w_term2 = new Complex(Math.cos(exp2), Math.sin(exp2));
+                                const combined_w_term = w_term1.mul(w_term2);
+
+                                const term = F_uv[u][v].mul(combined_w_term);
+                                sum = sum.add(term);
+                                steps += `  (${F_uv[u][v].toString()} * e^(i2π*(${u}*${x}/${M} + ${v}*${y}/${N})))`;
+                                steps += `  = (${F_uv[u][v].toString()} * (${combined_w_term.toString()}))`;
+                                steps += `  = ${term.toString()}\n`;
+                            }
+                        }
+                        f_xy[x][y] = sum.div(MN_divisor); // Divide by MN
+                        steps += `f(${x},${y}) = (1/${M*N}) * (${sum.toString()}) = ${f_xy[x][y].toString()}\n\n`;
+                    }
+                }
+                outputElement.textContent = f_xy.map(row => row.map(c => c.toString()).join(', ')).join(';\n');
+                stepsElement.textContent = steps;
+            }
+        }
+
+        function copyDFTOutputToIDFT() {
+            const dftOutput = document.getElementById('dftOutput').textContent;
+            document.getElementById('idftInput').value = dftOutput;
+        }
+
+        // Initially hide the main app until dimension is chosen
+        document.addEventListener('DOMContentLoaded', () => {
+             // Render MathJax after the DOM is loaded
+             if (typeof MathJax !== 'undefined') {
+                MathJax.typeset();
+            }
+        });
+    </script>
+    <!-- MathJax for rendering formulas -->
+    <script type="text/javascript" id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</body>
+</html>
